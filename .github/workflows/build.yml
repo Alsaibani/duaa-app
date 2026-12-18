@@ -23,6 +23,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Download Arabic Fonts (Thuluth & Musnad)
+        run: |
+          mkdir -p www/fonts
+          curl -fL "https://githubusercontent.com" -o www/fonts/thuluth.ttf
+          curl -fL "https://githubusercontent.com" -o www/fonts/musnad.ttf
+
       - name: Install Capacitor & Generate Android Project
         run: |
           npm install
