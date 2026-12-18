@@ -26,23 +26,23 @@ jobs:
       - name: Install Capacitor, Fonts & Generate Android Project
         run: |
           npm install
-          npm install @capacitor/assets @fontsource/aref-ruqaa @fontsource/noto-naskh-arabic --save-dev
+          npm install @capacitor/assets @fontsource/katibeh @fontsource/noto-naskh-arabic --save-dev
           mkdir -p www/fonts
-          cp $(find node_modules/@fontsource/aref-ruqaa/files -name "*arabic*400*.woff2" | head -n 1) www/fonts/thuluth.woff2
+          cp $(find node_modules/@fontsource/katibeh/files -name "*arabic*400*.woff2" | head -n 1) www/fonts/thuluth-jali.woff2
           cp $(find node_modules/@fontsource/noto-naskh-arabic/files -name "*arabic*700*.woff2" | head -n 1) www/fonts/lotus-bold.woff2
-          node -e '
-            const fs = require("fs");
-            let html = fs.readFileSync("www/index.html", "utf8");
-            const fontStyles = `<style>
-              @font-face{font-family:"DuaThuluth";src:url("fonts/thuluth.woff2") format("woff2");}
-              @font-face{font-family:"DuaLotusBold";src:url("fonts/lotus-bold.woff2") format("woff2");font-weight:700;}
-            </style>`;
-            html = html.replace("</head>", fontStyles + "</head>");
-            const newFonts = `{name:"خط الكتب العريض",ff:"\\x27DuaLotusBold\\x27,\\x27Noto Naskh Arabic\\x27,serif",fw:700,lh:2.2,ws:"normal"},{name:"خط الثلث",ff:"\\x27DuaThuluth\\x27,serif",fw:400,lh:2.3,ws:"normal"},`;
-            html = html.replace(/(FONTS\s*=\s*\[)/, "$1" + newFonts);
-            fs.writeFileSync("www/index.html", html);
-            console.log("FONTS UPDATED:", html.match(/FONTS\s*=\s*\[.{0,120}/)[0]);
-          '
+          node << 'EOF'
+          const fs = require('fs');
+          let html = fs.readFileSync('www/index.html', 'utf8');
+          const css = `<style>
+            @font-face { font-family: 'DuaThuluthJali'; src: url('fonts/thuluth-jali.woff2') format('woff2'); }
+            @font-face { font-family: 'DuaLotusBold'; src: url('fonts/lotus-bold.woff2') format('woff2'); font-weight: 700; }
+          </style>`;
+          html = html.replace('</head>', css + '\n</head>');
+          const extraFonts = `{name:'خط الثلث الجلي', ff:"'DuaThuluthJali',serif", fw:400, lh:2.3, ws:'normal'},\n  {name:'خط الكتب العريض', ff:"'DuaLotusBold','Noto Naskh Arabic',serif", fw:700, lh:2.2, ws:'normal'},\n  `;
+          html = html.replace("{name:'نسخ عريض'", extraFonts + "{name:'نسخ عريض'");
+          fs.writeFileSync('www/index.html', html);
+          console.log('Successfully injected Thuluth Jali & Lotus Bold!');
+          EOF
           npx cap init "من جوامع الدعاء" "com.duaa.app" --web-dir www
           npx cap add android
           mkdir -p assets
