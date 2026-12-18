@@ -28,7 +28,14 @@ jobs:
           npm install
           npm install @capacitor/assets @fontsource/aref-ruqaa --save-dev
           mkdir -p www/fonts
-          cp node_modules/@fontsource/aref-ruqaa/files/aref-ruqaa-arabic-400-normal.woff2 www/fonts/thuluth.woff2
+          cp $(find node_modules/@fontsource/aref-ruqaa/files -name "*arabic*400*.woff2" | head -n 1) www/fonts/thuluth.woff2
+          node -e '
+            const fs = require("fs");
+            let html = fs.readFileSync("www/index.html", "utf8");
+            html = html.replace("</head>", "<style>@font-face{font-family:\"DuaThuluth\";src:url(\"fonts/thuluth.woff2\") format(\"woff2\");}</style></head>");
+            html = html.replace(/(\{\s*name\s*:\s*["\x27]نسخ مشك)/, "{name:\"خط الثلث\",ff:\"\\x27DuaThuluth\\x27,serif\",fw:400,lh:2.3,ws:\"normal\"},$1");
+            fs.writeFileSync("www/index.html", html);
+          '
           npx cap init "من جوامع الدعاء" "com.duaa.app" --web-dir www
           npx cap add android
           mkdir -p assets
